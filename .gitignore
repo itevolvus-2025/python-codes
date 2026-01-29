@@ -1,23 +1,14 @@
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Data Input/Output (Ignore large datasets)
-Corrected JSON from CM tool-ready for delivery/
-Output csv/
-Input New csv/
+# General Data & Archives
+*.csv
+*.zip
+*.xlsx
+*.xls
+*.json
+*.tmp
 
 # Logs and Reports
 *.log
-bad_chars_report.txt
-bad_chars_report_utf8.txt
-inspect_output.txt
-inspect_result.txt
-verify_fix_output.txt
-verify_fix_result.txt
-run_log.txt
-deoxy_report.txt
+*.txt
 
 # OS specific
 .DS_Store
