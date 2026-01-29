@@ -1,0 +1,59 @@
+INSERT INTO "Element" ("id", "productId", "type", "title", "internalTitle", "properties", "isRoot", "createdAt", "updatedAt", "createdBy", "updatedBy")
+VALUES (
+    114,
+    1,
+    'FIELD',
+    'Target Name',
+    'Bio-Activities_Target Name',
+    '{"type": "CONTROLLED_VOCAB_INPUT", "isClearable": true, "defaultValue": "", "isSearchable": true, "showOnListingUI": true, "isEditable": true}',
+    false,
+    NOW(), NOW(), 'SYSTEM', 'SYSTEM'
+);
+
+INSERT INTO "Fields" ("elementId", "fieldType", "cvConfig", "validateConfig", "createdAt", "updatedAt", "createdBy", "updatedBy")
+VALUES (
+    114,
+    'CONTROLLED_FIELD',
+    '{"code": "LINKED_TARGET_NAME", "restAPI": null}',
+    '{"isMandatory": false}',
+    NOW(), NOW(), 'SYSTEM', 'SYSTEM'
+);
+
+INSERT INTO "StateConfigs" ("elementId", "elementName", "attributeName", "dataType", "createdAt", "updatedAt", "createdBy", "updatedBy")
+VALUES (
+    114,
+    'BioActivities',
+    'targetName',
+    'STRING',
+    NOW(), NOW(), 'SYSTEM', 'SYSTEM'
+);
+
+UPDATE "SectionChildren" 
+SET "position" = "position" - 1 
+WHERE "sectionId" = 7;
+
+INSERT INTO "SectionChildren" ("sectionId", "elementId", "position", "createdAt", "updatedAt", "createdBy", "updatedBy")
+VALUES (
+    (SELECT "id" FROM "Sections" WHERE "elementId" = 31 LIMIT 1),
+    114,
+    1,
+    NOW(), NOW(), 'SYSTEM', 'SYSTEM'
+);
+
+INSERT INTO "ElementAccesses" 
+("elementId", "roleId", "accessLevel", "createdAt", "updatedAt", "createdBy", "updatedBy")
+VALUES
+-- Write Access for Biology Curators
+(114, 'BIOLOGY_JR_CURATOR', 'WRITE', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'BIOLOGY_SR_CURATOR', 'WRITE', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+
+-- Read Access for QA and Other Roles
+(114, 'BIOLOGY_JR_QA', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'BIOLOGY_SR_QA', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'CHEMISTRY_JR_CURATOR', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'CHEMISTRY_SR_CURATOR', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'CHEMISTRY_JR_QA', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'CHEMISTRY_SR_QA', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'PRODUCT_ADMIN', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'PRODUCT_OWNER', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM'),
+(114, 'SYSTEM_ADMIN', 'READ', NOW(), NOW(), 'SYSTEM', 'SYSTEM');
