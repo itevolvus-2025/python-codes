@@ -122,9 +122,6 @@ def flatten_record(record_item, json_filename):
             if val is None:
                 return ""
             if isinstance(val, str):
-                if val == "None":
-                    return ""
-                
                 # Check for Cyrillic characters to log
                 bad_chars = ['\u0410', '\u0430', '\u0421', '\u0441', '\u0412', '\u0432', 
                              '\u0415', '\u0435', '\u041d', '\u043d', '\u041a', '\u043a', 
@@ -155,6 +152,7 @@ def flatten_record(record_item, json_filename):
                          .replace('\u0422', 'T').replace('\u0442', 't') \
                          .replace('\u0425', 'X').replace('\u0445', 'x') \
                          .replace('\u0423', 'y').replace('\u0443', 'y') 
+                val = val.strip()
             return val
 
         row = [
@@ -237,8 +235,8 @@ def flatten_record(record_item, json_filename):
     return rows
 
 def main():
-    input_dir = r"C:\Evolvus\CM_Tool\CM_Tool\Backend-CM-App-Server_16-12-2025_after_toolbuffer\CM-App-Server\export_csv"
-    output_dir = r"c:\Evolvus\python-programs\Output New csv"
+    input_dir = r"C:\Evolvus\export_csv\CM Tool"
+    output_dir = r"C:\Evolvus\export_csv\CM Tool\Latest csv"
     
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
@@ -248,87 +246,142 @@ def main():
         f.write("Log of Special Character Replacements\n")
         f.write("=====================================\n")
         
-    # 1. Get Headers from Excel Template (3 rows structure)
+    # =========================================================================
+    # OLD HEADER LOGIC (3 Rows) - Commented out for reference
+    # =========================================================================
+    # header_row_1 = [''] * 56
+    # header_row_1[1] = 'REFERENCE'
+    # header_row_1[4] = 'DRUG'
+    # header_row_1[22] = 'TARGET'
+    # header_row_1[28] = 'DISEASE'
+    # header_row_1[29] = 'BIOACTIVITY'
     
-    # Row 1: Top-level sections (Sparse / Merged Style)
-    # Row 1: Top-level sections (Sparse / Merged Style)
-    header_row_1 = [''] * 56
-    header_row_1[1] = 'REFERENCE'
-    header_row_1[4] = 'DRUG'
-    header_row_1[22] = 'TARGET'
-    header_row_1[28] = 'DISEASE'
-    header_row_1[29] = 'BIOACTIVITY'
+    # header_row_2 = [''] * 56
+    # header_row_2[4] = 'Type'
+    # header_row_2[5] = 'Sub Type'
+    # header_row_2[6] = 'Sequence ID_1'
+    # header_row_2[7] = 'Moiety_1'
+    # header_row_2[8] = 'Sequence_1'
+    # header_row_2[9] = 'FASTA_1'
+    # header_row_2[10] = 'Modification_1'
+    # header_row_2[11] = 'SMILES_1'
+    # header_row_2[12] = 'Position_1'
+    # header_row_2[13] = 'Sequence ID_2'
+    # header_row_2[14] = 'Moiety_2'
+    # header_row_2[15] = 'Sequence_2'
+    # header_row_2[16] = 'FASTA_2'
+    # header_row_2[17] = 'Modification_2'
+    # header_row_2[18] = 'SMILES_2'
+    # header_row_2[19] = 'Position_2'
+    # header_row_2[20] = 'HELM'
+    # header_row_2[21] = 'Pairing'
+    # header_row_2[29] = 'Model'
+    # header_row_2[30] = 'Assay'
+    # header_row_2[31] = 'Assay Organism'
     
-    # Row 2: Sub-sections / Categories (Sparse / Merged Style)
-    header_row_2 = [''] * 56
-    header_row_2[4] = 'Type'
-    header_row_2[5] = 'Sub Type'
-    header_row_2[6] = 'Sequence ID_1'
-    header_row_2[7] = 'Moiety_1'
-    header_row_2[8] = 'Sequence_1'
-    header_row_2[9] = 'FASTA_1'
-    header_row_2[10] = 'Modification_1'
-    header_row_2[11] = 'SMILES_1'
-    header_row_2[12] = 'Position_1'
-    header_row_2[13] = 'Sequence ID_2'
-    header_row_2[14] = 'Moiety_2'
-    header_row_2[15] = 'Sequence_2'
-    header_row_2[16] = 'FASTA_2'
-    header_row_2[17] = 'Modification_2'
-    header_row_2[18] = 'SMILES_2'
-    header_row_2[19] = 'Position_2'
-    header_row_2[20] = 'HELM'
-    header_row_2[21] = 'Pairing'
-    header_row_2[29] = 'Model'
-    header_row_2[30] = 'Assay'
-    header_row_2[31] = 'Assay Organism'
+    # header_row_2[32] = 'Cell Material' # Spans 32-34
+    # header_row_2[35] = 'Dose'          # Spans 35-39
+    # header_row_2[40] = 'Time Duration' # Spans 40-43
     
-    header_row_2[32] = 'Cell Material' # Spans 32-34
-    header_row_2[35] = 'Dose'          # Spans 35-39
-    header_row_2[40] = 'Time Duration' # Spans 40-43
+    # header_row_2[46] = 'Parameter'     # Spans 46-53
+    # header_row_2[54] = 'Downstream effect' # Spans 54-55
     
-    # Check if empty cols 44,45 need explicit empty strings (already '' by default)
-    
-    header_row_2[46] = 'Parameter'     # Spans 46-53
-    header_row_2[54] = 'Downstream effect' # Spans 54-55
-    
-    # Row 3: Specific Fields (Leaf nodes)
-    header_row_3 = [''] * 56
-    header_row_3[0] = 'Record Number'
-    header_row_3[1] = 'Source'
-    header_row_3[2] = 'Location Within Source'
-    header_row_3[3] = 'Source Type'
-    header_row_3[22] = 'Family'
-    header_row_3[23] = 'Name'
-    header_row_3[24] = 'Target Organism'
-    header_row_3[25] = 'Domain'
-    header_row_3[26] = 'Molecular event'
-    header_row_3[27] = 'Molecular event details'
-    header_row_3[28] = 'Name'
-    header_row_3[32] = 'Cell line'
-    header_row_3[33] = 'Cell Type'
-    header_row_3[34] = 'Cell Organ'
-    header_row_3[35] = 'Absolute value'
-    header_row_3[36] = 'Min Value'
-    header_row_3[37] = 'Max Value'
-    header_row_3[38] = 'Unit'
-    header_row_3[39] = 'Dose Route of Administration'
-    header_row_3[40] = 'Absolute value'
-    header_row_3[41] = 'Min Value'
-    header_row_3[42] = 'Max Value'
-    header_row_3[43] = 'Unit'
-    header_row_3[44] = 'Other Assay Conditions'
-    header_row_3[45] = 'Metablolic Enzyme'
-    header_row_3[46] = 'Name'
-    header_row_3[47] = 'Absolute value'
-    header_row_3[48] = 'Min value'
-    header_row_3[49] = 'Max value'
-    header_row_3[50] = 'Unit'
-    header_row_3[51] = 'Action'
-    header_row_3[52] = 'Standard Error'
-    header_row_3[53] = 'Standard Deviation'
-    header_row_3[54] = 'Effect'
-    header_row_3[55] = 'Effect details'
+    # header_row_3 = [''] * 56
+    # header_row_3[0] = 'Record Number'
+    # header_row_3[1] = 'Source'
+    # header_row_3[2] = 'Location Within Source'
+    # header_row_3[3] = 'Source Type'
+    # header_row_3[22] = 'Family'
+    # header_row_3[23] = 'Name'
+    # header_row_3[24] = 'Target Organism'
+    # header_row_3[25] = 'Domain'
+    # header_row_3[26] = 'Molecular event'
+    # header_row_3[27] = 'Molecular event details'
+    # header_row_3[28] = 'Name'
+    # header_row_3[32] = 'Cell line'
+    # header_row_3[33] = 'Cell Type'
+    # header_row_3[34] = 'Cell Organ'
+    # header_row_3[35] = 'Absolute value'
+    # header_row_3[36] = 'Min Value'
+    # header_row_3[37] = 'Max Value'
+    # header_row_3[38] = 'Unit'
+    # header_row_3[39] = 'Dose Route of Administration'
+    # header_row_3[40] = 'Absolute value'
+    # header_row_3[41] = 'Min Value'
+    # header_row_3[42] = 'Max Value'
+    # header_row_3[43] = 'Unit'
+    # header_row_3[44] = 'Other Assay Conditions'
+    # header_row_3[45] = 'Metablolic Enzyme'
+    # header_row_3[46] = 'Name'
+    # header_row_3[47] = 'Absolute value'
+    # header_row_3[48] = 'Min value'
+    # header_row_3[49] = 'Max value'
+    # header_row_3[50] = 'Unit'
+    # header_row_3[51] = 'Action'
+    # header_row_3[52] = 'Standard Error'
+    # header_row_3[53] = 'Standard Deviation'
+    # header_row_3[54] = 'Effect'
+    # header_row_3[55] = 'Effect details'
+    # =========================================================================
+
+    # 1. Define Single Header Row
+    header_row = [''] * 56
+    header_row[0] = 'Record Number'
+    header_row[1] = 'Source'
+    header_row[2] = 'Location Within Source'
+    header_row[3] = 'Source Type'
+    header_row[4] = 'Type'
+    header_row[5] = 'Sub Type'
+    header_row[6] = 'Sequence ID_1'
+    header_row[7] = 'Moiety_1'
+    header_row[8] = 'Sequence_1'
+    header_row[9] = 'FASTA_1'
+    header_row[10] = 'Modification_1'
+    header_row[11] = 'SMILES_1'
+    header_row[12] = 'Position_1'
+    header_row[13] = 'Sequence ID_2'
+    header_row[14] = 'Moiety_2'
+    header_row[15] = 'Sequence_2'
+    header_row[16] = 'FASTA_2'
+    header_row[17] = 'Modification_2'
+    header_row[18] = 'SMILES_2'
+    header_row[19] = 'Position_2'
+    header_row[20] = 'HELM'
+    header_row[21] = 'Pairing'
+    header_row[22] = 'Target Family'
+    header_row[23] = 'Target Name'
+    header_row[24] = 'Target Organism'
+    header_row[25] = 'Target Domain'
+    header_row[26] = 'Target Molecular event'
+    header_row[27] = 'Target Molecular event details'
+    header_row[28] = 'Disease Name'
+    header_row[29] = 'Model'
+    header_row[30] = 'Assay'
+    header_row[31] = 'Assay Organism'
+    header_row[32] = 'Cell line'
+    header_row[33] = 'Cell Type'
+    header_row[34] = 'Cell Organ'
+    header_row[35] = 'Dose Absolute Value'
+    header_row[36] = 'Dose Min Value'
+    header_row[37] = 'Dose Max Value'
+    header_row[38] = 'Dose Unit'
+    header_row[39] = 'Dose Route of Administration'
+    header_row[40] = 'Time Duration Absolute Value'
+    header_row[41] = 'Time Duration Min Value'
+    header_row[42] = 'Time Duration Max Value'
+    header_row[43] = 'Time Duration Unit'
+    header_row[44] = 'Other Assay Conditions'
+    header_row[45] = 'Metablolic Enzyme'
+    header_row[46] = 'Parameter Name'
+    header_row[47] = 'Parameter Absolute Value'
+    header_row[48] = 'Parameter Min Value'
+    header_row[49] = 'Parameter Max Value'
+    header_row[50] = 'Parameter Unit'
+    header_row[51] = 'Parameter Action'
+    header_row[52] = 'Parameter Standard Error'
+    header_row[53] = 'Parameter Standard Deviation'
+    header_row[54] = 'Downstream Effect'
+    header_row[55] = 'Downstream Effect Details'
     
     # Process all JSON files
     import glob
@@ -363,9 +416,7 @@ def main():
             print(f"Writing to {output_csv_path}")
             with open(output_csv_path, 'w', newline='', encoding='utf-8-sig') as f:
                 writer = csv.writer(f)
-                writer.writerow(header_row_1)
-                writer.writerow(header_row_2)
-                writer.writerow(header_row_3)
+                writer.writerow(header_row)
                 writer.writerows(all_rows)
         except PermissionError:
             print(f"ERROR: Permission denied when writing to {output_csv_path}. File might be open.")

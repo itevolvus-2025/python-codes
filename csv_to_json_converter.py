@@ -6,7 +6,7 @@ def convert_csv_to_json(csv_file_path, json_file_path):
     data = []
     
     try:
-        with open(csv_file_path, mode='r', encoding='utf-8') as csv_file:
+        with open(csv_file_path, mode='r', encoding='utf-8-sig') as csv_file:
             csv_reader = csv.DictReader(csv_file)
             
             for row in csv_reader:
@@ -38,7 +38,7 @@ def convert_csv_to_json(csv_file_path, json_file_path):
         return False
 
 if __name__ == "__main__":
-    input_csv = r"C:\Evolvus\CM_Tool\CM_Tool\Backend-CM-App-Server_16-12-2025_after_toolbuffer\CM-App-Server\export_csv\WO2025067351A2.csv"
+    input_csv = r"C:\Evolvus\export_csv\CM Tool\US9249415.csv"
     
     # Define output path
     output_json = input_csv.replace('.csv', '.json')
