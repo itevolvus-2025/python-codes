@@ -164,7 +164,7 @@ def flatten_record(record_item, json_filename):
             clean(sub_type),                       # 5: Sub Type
             
             # Drug 1 (Sense)
-            clean(s_item.get('sequenceID')),       # 5: Sequence ID_1
+            clean(s_item.get('Sequence ID No')),       # 5: Sequence ID_1
             clean(s_item.get('moiety')),           # 6: Moiety_1
             clean(s_item.get('sequence')),         # 7: Sequence_1
             clean(s_item.get('fasta')),            # 8: FASTA_1
@@ -173,7 +173,7 @@ def flatten_record(record_item, json_filename):
             clean(s_item.get('position')),         # 11: Position_1
             
             # Drug 2 (Antisense)
-            clean(as_item.get('sequenceID')),      # 12: Sequence ID_2
+            clean(as_item.get('Sequence ID No')),      # 12: Sequence ID_2
             clean(as_item.get('moiety')),          # 13: Moiety_2
             clean(as_item.get('sequence')),        # 14: Sequence_2
             clean(as_item.get('fasta')),           # 15: FASTA_2
@@ -235,8 +235,8 @@ def flatten_record(record_item, json_filename):
     return rows
 
 def main():
-    input_dir = r"C:\Evolvus\export_csv\CM Tool"
-    output_dir = r"C:\Evolvus\export_csv\CM Tool\Latest csv"
+    input_dir = r"C:\Evolvus\export_csv\CM Tool\WO2023034937A1"
+    output_dir = r"C:\Evolvus\export_csv\CM Tool\WO2023034937A1"
     
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
