@@ -10,9 +10,16 @@ def flatten_record(record_item, json_filename):
     """
     rows = []
     
+    def get_dict(obj, key):
+        """Helper to safely get a dictionary from a key, handling both dict and list cases."""
+        val = obj.get(key, {})
+        if isinstance(val, list) and len(val) > 0:
+            return val[0] if isinstance(val[0], dict) else {}
+        return val if isinstance(val, dict) else {}
+
     # Access recordDetails
     details = record_item.get('recordDetails', {})
-    if not details:
+    if not isinstance(details, dict):
         return rows
 
     # --- Base Data Extraction ---
@@ -25,19 +32,19 @@ def flatten_record(record_item, json_filename):
     record_number = str(record_item.get('recordNumber', ''))
     
     # Reference (1-2)
-    ref = details.get('Reference', {})
+    ref = get_dict(details, 'Reference')
     location_within_source = ref.get('locationWithinSource')
     source_type = ref.get('sourceType')
     
     # Drug Base (3-4, 19-20)
-    drug = details.get('Drug', {})
+    drug = get_dict(details, 'Drug')
     drug_type = drug.get('type')
     sub_type = drug.get('subType')
     helm = None # Not present in JSON usually
     pairing = drug.get('pairing')
     
     # Target (21-26)
-    target = details.get('Target', {})
+    target = get_dict(details, 'Target')
     target_family = target.get('family')
     target_name = target.get('name')
     target_organism = target.get('targetOrganism')
@@ -55,24 +62,24 @@ def flatten_record(record_item, json_filename):
     disease_name_str = ', '.join(disease_names) if disease_names else None
     
     # BioActivity (28-54)
-    bio = details.get('BioActivities', {})
+    bio = get_dict(details, 'BioActivities')
     model = bio.get('model')
     assay = bio.get('assay')
     assay_organism = bio.get('assayOrganism')
     
-    cell = bio.get('cellMaterial', {})
+    cell = get_dict(bio, 'cellMaterial')
     cell_line = cell.get('cellLine')
     cell_type = cell.get('cellType')
     cell_organ = cell.get('cellOrgan')
     
-    dose = bio.get('dose', {})
+    dose = get_dict(bio, 'dose')
     dose_abs = dose.get('absoluteValue')
     dose_min = dose.get('minValue')
     dose_max = dose.get('maxValue')
     dose_unit = dose.get('unit')
     dose_route = dose.get('doseRouteOfAdministration')
     
-    time_dur = bio.get('timeDuration', {})
+    time_dur = get_dict(bio, 'timeDuration')
     time_abs = time_dur.get('absoluteValue')
     time_min = time_dur.get('minValue')
     time_max = time_dur.get('maxValue')
@@ -81,7 +88,7 @@ def flatten_record(record_item, json_filename):
     other_cond = bio.get('otherAssayConditions')
     metabolic_enzyme = bio.get('metabolicEnzyme')
     
-    param = bio.get('parameter', {})
+    param = get_dict(bio, 'parameter')
     param_name = param.get('name')
     param_abs = param.get('absoluteValue')
     param_min = param.get('minValue')
@@ -235,8 +242,8 @@ def flatten_record(record_item, json_filename):
     return rows
 
 def main():
-    input_dir = r"C:\Evolvus\export_csv\CM Tool\WO2023034937A1"
-    output_dir = r"C:\Evolvus\export_csv\CM Tool\WO2023034937A1"
+    input_dir = r"C:\Evolvus\export_csv\CM Tool\US20160272967A1"
+    output_dir = r"C:\Evolvus\export_csv\CM Tool\US20160272967A1"
     
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
